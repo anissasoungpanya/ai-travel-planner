@@ -61,3 +61,29 @@ Agent workflow (tool calling)
 
 ## Tech Stack
 Python · FastAPI · Pydantic · PostgreSQL · Chroma or pgvector · LLM API (OpenAI or Anthropic) · places, routing and weather APIs · React · Leaflet · Docker
+
+## Project structure
+
+```
+ai-travel-architect/
+├── backend/
+│   ├── models.py          # Shared constants: categories, pace, budget levels, required fields, data shapes
+│   ├── requirements.py    # Turns a trip request into a structured request; finds missing details
+│   ├── destinations.py    # Destination tips by interest (RAG over travel guides in Week 3)
+│   ├── places.py          # Searches candidate places by area and category (places API in Week 2)
+│   ├── geo.py             # Groups places by area; distance calculations coming Week 3
+│   ├── itinerary.py       # Builds the day-by-day plan from the request and grouped places
+│   ├── pipeline.py        # Runs the full flow: request → places → grouping → itinerary
+│   └── fixtures/
+│       ├── sample_request.py   # Sample Hawaii request (raw text + expected structured version) and a vague request
+│       ├── sample_places.py    # Candidate places across Honolulu and Maui
+│       └── sample_trip.py      # Sample 2-day itinerary
+└── practice/
+    └── day2_collections.py     # Python collections practice using the sample trip
+```
+
+**Current status:** walking skeleton. Every module has its final function names and documented inputs and outputs. `places`, `geo` grouping and missing-field checks are implemented; the others return fixture data until their scheduled week. Run the pipeline from the repo root:
+
+```bash
+python -m backend.pipeline
+```
