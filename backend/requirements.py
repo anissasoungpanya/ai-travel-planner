@@ -1,3 +1,13 @@
+from fixtures import sample_request
+
+# Follow-up questions to be asked in case of missing data
+# Missing Field : Corresponding Follow-up question
+QUESTIONS = {
+    "destination": "Where would you like to go?",
+    "trip_length": "How many days is your trip?",
+    "budget_usd": "What's your total budget in USD?",
+}
+
 # Turns user's prompt into a structured request
 
 # --- Parse user's request to structured request ---
@@ -22,5 +32,5 @@ def check_request(dict):
 # Input: list of missing field names
 # dict of questions to missing field names
 # Output: dict of missing field: filled value
-def ask_questions(list):
-    ...
+def ask_questions(missing_fields):
+    return [QUESTIONS.get(field, f"Can you tell me your {field}?") for field in missing_fields]

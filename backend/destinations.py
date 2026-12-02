@@ -1,7 +1,9 @@
+from fixtures import sample_places
+from fixtures.sample_request import expected_request
 # Destination info (RAG)
 
 # --- Get destination tips ---
 # Input: destinations and interests
 # Output: list of short tip strings 
-def dest_tips(list):
+def dest_tips(destinations, interests):
     ...
