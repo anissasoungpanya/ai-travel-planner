@@ -67,6 +67,29 @@ class Activity:
         self.outdoor = outdoor
         self.description = description
 
+    def to_dict(self):
+        activity_dict = {
+            "name": self.name,
+            "category": self.category,
+            "cost_estimate": self.cost_estimate,
+            "coordinates": self.coordinates,
+            "outdoor": self.outdoor,
+            "description": self.description
+        }
+        return activity_dict
+
+    @classmethod
+    def from_dict(cls, data):
+        name = data["name"]
+        category = data["category"]
+        cost_estimate = data["cost_estimate"]
+        coordinates = tuple(data["coordinates"])
+        outdoor = data["outdoor"]
+        description = data["description"]
+
+        return cls(name=name, category=category, cost_estimate=cost_estimate, 
+                   coordinates=coordinates, outdoor=outdoor, description=description)
+
 class Day:
     def __init__(self, day, area, itinerary: list["Activity"] | None = None):
         if day < 1:
@@ -74,6 +97,31 @@ class Day:
         self.day = day
         self.area = area
         self.itinerary = itinerary if itinerary is not None else []
+
+    # Turns instance into dict 
+    def to_dict(self):
+        itin = []
+        for item in self.itinerary:
+            itin.append(item.to_dict())
+        day_dict = {
+            "day": self.day,
+            "area": self.area,
+            "itinerary": itin
+        }
+
+        return day_dict
+
+    # Returns instance from dict
+    @classmethod
+    def from_dict(cls, data):
+        day = data["day"]
+        area = data["area"]
+        itinerary = []
+        for item in data["itinerary"]:
+            i = Activity.from_dict(item)
+            itinerary.append(i)
+
+        return cls(day=day, area=area, itinerary=itinerary)
 
 class Request:
     def __init__(self, destination, trip_length, budget_usd, interests=None, pace=None):
@@ -94,8 +142,30 @@ class Request:
                 raise ValueError(f"Invalid pace: {pace!r}, must be one of {sorted(PACE)}")
             self.pace = pace
 
+    # Turns Request instance into a dict
+    def to_dict(self):
+        req_dict = {
+            "destination": self.destination,
+            "trip_length": self.trip_length,
+            "budget_usd": self.budget_usd,
+            "interests": self.interests,
+            "pace": self.pace
+        }
+        return req_dict
+
+    # Turns dict into Request instance
+    @classmethod
+    def from_dict(cls, data):
+        dest = data["destination"]
+        trip_length = data["trip_length"]
+        budget = data["budget_usd"]
+        interests = set(data["interests"])
+        pace = data["pace"]
+
+        return cls(destination=dest, trip_length=trip_length, budget_usd=budget, interests=interests, pace=pace)
+
     @staticmethod
-    def daily_budget(cls, budget_usd, trip_length):
+    def daily_budget(budget_usd, trip_length):
         if trip_length < 1:
             raise ZeroDivisionError
         else:
@@ -115,3 +185,63 @@ class Trip:
     def __init__(self, request: "Request", days: list["Day"]):
         self.request = request
         self.days = days
+
+    # Returns dict from Trip instance
+    def to_dict(self):
+        request = self.request.to_dict()
+        days_list = []
+        for day in self.days:
+            days_list.append(day.to_dict())
+        trip_dict = {
+            "request": request,
+            "days": days_list
+        }
+
+        return trip_dict
+
+    # Returns Trip instance from dict
+    @classmethod
+    def from_dict(cls, data):
+        request = Request.from_dict(data["request"])
+        days = data["days"]
+        days_list = []
+        for day in days:
+            days_list.append(Day.from_dict(day))
+
+        return cls(request=request, days=days_list)
+
+def main():
+    a = Activity(
+        name="Island Vintage Cafe",
+        category="food",
+        cost_estimate=10,
+        coordinates=(21.2782, -157.8285),
+        outdoor=False,
+        description="Grab delicious coffee at Honolulu's well-known Island Vintage Cafe!")
+
+    d = [Day(
+        day=1, 
+        area="Waikiki",
+        itinerary=[a]
+    )]
+
+    r = Request(
+        destination="Honolulu",
+        trip_length=2,
+        budget_usd=700,
+        interests={"food", "shopping", "culture"},
+        pace="Relaxed"
+    )
+
+    t = Trip(
+        request=r,
+        days=d
+    )
+
+    t2 = Trip.from_dict(t.to_dict())
+    #r2 = r.to_dict()
+    #print(r2["destination"])
+
+    #print(t2.to_dict() == t.to_dict())
+
+main()
