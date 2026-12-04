@@ -1,7 +1,7 @@
 import os
-
 import anthropic
 from dotenv import load_dotenv
+from backend.models import Request
 
 load_dotenv()
 
@@ -48,6 +48,43 @@ def call_llm(system_prompt, user_message):
     )
 
     return "".join(block.text for block in response.content if block.type == "text")
+
+def call_llm_structured(system_prompt, user_message, output_model):
+    """Send one message to Claude and return the structured response
+        accordiing to created Pydantic response structure.
+    
+        Input: system prompt (instructions), user message (request), output model
+        Output: the model's structured reply
+        Raises: RuntimeError with a readable message if call fails
+        """
+    try:
+        response = client.messages.parse(
+            model=MODEL,
+            max_tokens=MAX_TOKENS,
+            system=system_prompt,
+            messages=[{"role": "user", "content": user_message}],
+            output_format=output_model,
+        )
+
+    except anthropic.AuthenticationError as e:
+        raise RuntimeError("Authenication failed: check ANTHROPIC_API_KEY in .env") from e
+    except anthropic.RateLimitError as e:
+        raise RuntimeError("Rate limited: wait and try again") from e
+    except anthropic.APITimeoutError as e:
+        raise RuntimeError(f"No reply within {TIMEOUT_SECONDS} seconds") from e
+    except anthropic.APIConnectionError as e:
+        raise RuntimeError("Could not reach API: check your internet connection") from e
+    except anthropic.APIStatusError as e:
+        raise RuntimeError(f"API error {e.status_code}: {e.message}") from e
+
+    print(
+            f" [llm] model={response.model}"
+            f"in={response.usage.input_tokens} out={response.usage.output_tokens}"
+            f"stop={response.stop_reason}"
+        )
+    
+    return response.parsed_output
+
 
 if __name__ == "__main__":
     reply = call_llm("You are a helpful assistant.", "Reply with one word: hello")

@@ -1,3 +1,5 @@
+from pydantic import BaseModel, Field, computed_field
+from typing import Literal, Annotated
 # Shared constants and data shapes
 
 # Allowed Categories
@@ -123,6 +125,28 @@ class Day:
 
         return cls(day=day, area=area, itinerary=itinerary)
 
+class Request(BaseModel):
+    destination: str | None = None
+    trip_length: Annotated[int, Field(gt=0)] | None = None
+    budget_usd:  Annotated[int, Field(ge=0)] | None = None
+
+    @computed_field
+    @property
+    def budget_level(self) -> str | None:
+        if self.budget_usd is not None and self.trip_length is not None:
+            daily_budget = self.budget_usd/self.trip_length
+            for level, (low, high) in BUDGET_LEVELS.items():
+                if daily_budget >= low and (high is None or daily_budget < high):
+                    return level
+            return None
+
+    interests: list[Literal["food", "shopping", "outdoors", "culture", "nightlife", 
+                 "wellness", "water_activity", "beach"]] | None = None
+    # same as CATEGORIES
+    pace: Literal["Relaxed", "Moderate", "Packed"] | None = None
+    # same as PACE
+
+"""
 class Request:
     def __init__(self, destination, trip_length, budget_usd, interests=None, pace=None):
         dailyBudget = self.daily_budget(budget_usd, trip_length)
@@ -179,7 +203,7 @@ class Request:
             elif low <= budget_usd < high:
                 return '$$'
             else:
-                return '$$$'
+                return '$$$'"""
 
 class Trip:
     def __init__(self, request: "Request", days: list["Day"]):
@@ -238,10 +262,10 @@ def main():
         days=d
     )
 
-    t2 = Trip.from_dict(t.to_dict())
+    # t2 = Trip.from_dict(t.to_dict())
     #r2 = r.to_dict()
     #print(r2["destination"])
 
     #print(t2.to_dict() == t.to_dict())
 
-main()
+# main()

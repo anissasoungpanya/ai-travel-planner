@@ -1,6 +1,6 @@
-from backend.llm import call_llm
+from backend.llm import call_llm, call_llm_structured
 from backend.fixtures.sample_request import example_request, vague_request
-from backend.models import CATEGORIES, PACE
+from backend.models import CATEGORIES, PACE, Request
 from pprint import pprint
 import json
 
@@ -35,9 +35,9 @@ SYSTEM_PROMPT = f"""
 """
 
 USER_REQUEST = """
-    I am going on a 6 day trip.
+    I am going on a 5 day trip to Hawaii. My budget is $500.00. I want a relaxed schedule and like skydiving and snorkeling.
 """
 
 if __name__ == "__main__":
-    response = call_llm(SYSTEM_PROMPT, vague_request)
+    response = call_llm_structured(SYSTEM_PROMPT, USER_REQUEST, Request)
     print(f"Reply: {response}")
