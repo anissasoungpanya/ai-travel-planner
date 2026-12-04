@@ -1,7 +1,7 @@
 import os
 import anthropic
 from dotenv import load_dotenv
-from backend.models import Request
+import pydantic
 
 load_dotenv()
 
@@ -76,12 +76,18 @@ def call_llm_structured(system_prompt, user_message, output_model):
         raise RuntimeError("Could not reach API: check your internet connection") from e
     except anthropic.APIStatusError as e:
         raise RuntimeError(f"API error {e.status_code}: {e.message}") from e
+    except pydantic.ValidationError as e:
+        raise RuntimeError(f"Model reply failed validation: {e}") from e
 
     print(
-            f" [llm] model={response.model}"
-            f"in={response.usage.input_tokens} out={response.usage.output_tokens}"
+            f" [llm] model={response.model} in={response.usage.input_tokens} out={response.usage.output_tokens}"
             f"stop={response.stop_reason}"
         )
+
+    if response.parsed_output is None:
+        if response.stop_reason == "max_tokens":
+                    MAX_TOKENS *= 2
+        raise RuntimeError(f"Runtime Error: {response.stop_reason}")
     
     return response.parsed_output
 

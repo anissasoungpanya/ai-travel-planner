@@ -1,0 +1,81 @@
+# Sample shape of a user request, day and activity (stop)
+# trip = {"request: ...", "days: [day, day, ...]"}
+#
+# ---- REQUEST ----
+# destination       str             required        
+# trip_length       int             required        given in number of days
+# budget_usd        int             required        given in USD
+# interests         set[str]        optional        default = ["beach", "food", "water_activity", "culture"]
+# pace              str             optional        default = Moderate
+#
+# ---- DAY ----
+# (one dict per entry in trip["days"])
+# day               int             required        number day of trip (1, 2, 3, ...)
+# area              str             required        area activities are geographically located near/in
+# itinerary         list[dict]      required        activities per day listed in order
+#
+# --- Activity ---- 
+# (one dict per entry in day["itinerary"])
+# activity          str             required        name of activity, e.g. Island Vintage Cafe, Diamond Head Hike, etc.
+# category          str             required        category from set of allowed categories, used to match user's interests
+# cost_estimate     int             required        cost estimate of activity
+# coordinates       tuple(float)    required        location coordinates, used for geo when planning nearby activities
+# outdoor           boolean         required        is activity outdoor or indoor
+# description       str             required        describes activity/ displayed to user
+class Request:
+    def __init__(self, destination, trip_length, budget_usd, interests=None, pace=None):
+        dailyBudget = self.daily_budget(budget_usd, trip_length)
+
+        self.destination = destination
+        self.trip_length = trip_length
+        self.budget_usd = budget_usd
+        self.budget_level = Request.set_budget(dailyBudget)
+        if interests is None:
+            self.interests = OPTIONAL_DEFAULTS["interests"]
+        else:
+            self.interests = interests
+        if pace is None:
+            self.pace = OPTIONAL_DEFAULTS["pace"]
+        else:
+            if pace not in PACE:
+                raise ValueError(f"Invalid pace: {pace!r}, must be one of {sorted(PACE)}")
+            self.pace = pace
+
+    # Turns Request instance into a dict
+    def to_dict(self):
+        req_dict = {
+            "destination": self.destination,
+            "trip_length": self.trip_length,
+            "budget_usd": self.budget_usd,
+            "interests": self.interests,
+            "pace": self.pace
+        }
+        return req_dict
+
+    # Turns dict into Request instance
+    @classmethod
+    def from_dict(cls, data):
+        dest = data["destination"]
+        trip_length = data["trip_length"]
+        budget = data["budget_usd"]
+        interests = set(data["interests"])
+        pace = data["pace"]
+
+        return cls(destination=dest, trip_length=trip_length, budget_usd=budget, interests=interests, pace=pace)
+
+    @staticmethod
+    def daily_budget(budget_usd, trip_length):
+        if trip_length < 1:
+            raise ZeroDivisionError
+        else:
+            return budget_usd / trip_length
+
+    @staticmethod
+    def set_budget(budget_usd):
+            low, high = BUDGET_LEVELS['$$']
+            if budget_usd < low:
+                return '$'
+            elif low <= budget_usd < high:
+                return '$$'
+            else:
+                return '$$$'

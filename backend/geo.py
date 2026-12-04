@@ -1,4 +1,4 @@
-from fixtures import sample_places
+from backend.fixtures import sample_places
 # Distances and grouping by area
 
 # --- Group places by area ---
