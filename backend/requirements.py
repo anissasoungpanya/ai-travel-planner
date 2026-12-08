@@ -1,5 +1,5 @@
 from backend.llm import call_llm_structured
-from backend.models import Request, OPTIONAL_DEFAULTS, TRANSPORT, CATEGORIES, PACE
+from backend.models import TripRequest, OPTIONAL_DEFAULTS, TRANSPORT, CATEGORIES, PACE
 import copy
 
 # System prompt for LLM
@@ -39,7 +39,7 @@ QUESTIONS = {
 # Input: raw user request string
 # Output: Request instance created from user's request
 def parse_request(text):
-    structured_request = call_llm_structured(SYSTEM_PROMPT, text, Request)
+    structured_request = call_llm_structured(SYSTEM_PROMPT, text, TripRequest)
     return structured_request
 
 # --- Fill missing optional fields ---
@@ -51,13 +51,13 @@ def apply_defaults(request):
         if getattr(request, field) is None:
             applied[field] = copy.deepcopy(default)
 
-    return request.model_copy(update=applied), applied
+    return TripRequest.model_copy(update=applied), applied
 
 # --- Checks user's Request for missing required fields ---
 # Triggers follow up questions for any missing fields,
 # returns empty list otherwise
 def clarifying_questions(request):
-    missing = request.missing_vals()
+    missing = TripRequest.missing_vals()
     if missing:
         return ask_questions(missing)
     else:

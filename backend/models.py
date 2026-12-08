@@ -109,7 +109,7 @@ class Day:
 
         return cls(day=day, area=area, itinerary=itinerary)
 
-class Request(BaseModel):
+class TripRequest(BaseModel):
     destination: str | None = None
     trip_length: Annotated[int, Field(gt=0)] | None = None
     budget_usd:  Annotated[int, Field(ge=0)] | None = None
@@ -142,7 +142,7 @@ class Request(BaseModel):
         return missing
 
 class Trip:
-    def __init__(self, request: "Request", days: list["Day"]):
+    def __init__(self, request: "TripRequest", days: list["Day"]):
         self.request = request
         self.days = days
 
@@ -162,7 +162,7 @@ class Trip:
     # Returns Trip instance from dict
     @classmethod
     def from_dict(cls, data):
-        request = Request.from_dict(data["request"])
+        request = TripRequest.from_dict(data["request"])
         days = data["days"]
         days_list = []
         for day in days:
@@ -185,7 +185,7 @@ def main():
         itinerary=[a]
     )]
 
-    r = Request(
+    r = TripRequest(
         destination="Honolulu",
         trip_length=2,
         budget_usd=700,
